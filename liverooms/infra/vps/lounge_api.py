@@ -19,6 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from urllib.request import urlopen
+import growth_visits
 from calendar_feed import CalendarFeedError, calendar_feed
 
 API_KEY = os.environ["LIVEKIT_API_KEY"]
@@ -3219,6 +3220,10 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path.rstrip("/") or "/"
 
+        if path == "/api/lounge/growth-visit":
+            growth_visits.handle(self)
+            return
+
         # C-255: explicit leave from Campus SPA before/after LiveKit disconnect
         if path in ("/session/vacate", "/api/lounge/session/vacate"):
             data = self._read_json()
@@ -4334,6 +4339,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
+    growth_visits.start()
     print(
         "lounge api %s:%s rooms=%s inbox=%s owner_pw=%s"
         % (

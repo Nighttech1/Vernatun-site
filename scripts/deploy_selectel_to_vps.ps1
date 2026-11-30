@@ -16,7 +16,7 @@ foreach($item in $items){$src=Join-Path $repoRoot $item; if(Test-Path -LiteralPa
 Copy-Item -LiteralPath (Join-Path $repoRoot 'liverooms\web\dist\index.html') -Destination "$stage\web\campus-app.html"
 Copy-Item -LiteralPath (Join-Path $repoRoot 'liverooms\web\dist\assets') -Destination "$stage\web" -Recurse
 foreach($f in @('index.html','app.js','styles.css')){Copy-Item -LiteralPath (Join-Path $repoRoot "liverooms\admin\$f") -Destination "$stage\admin"}
-foreach($f in @('lounge_api.py','spacedeck_client.py')){Copy-Item -LiteralPath (Join-Path $repoRoot "liverooms\infra\vps\$f") -Destination "$stage\api"}
+foreach($f in @('lounge_api.py','spacedeck_client.py','calendar_feed.py','growth_visits.py')){Copy-Item -LiteralPath (Join-Path $repoRoot "liverooms\infra\vps\$f") -Destination "$stage\api"}
 $archive=Join-Path $env:TEMP "vernatun-web-$stamp.tgz"
 & tar -czf $archive --exclude='*.MOV' --exclude='*.mov' -C $stage .
 if($LASTEXITCODE -ne 0){throw 'Archive failed'}
