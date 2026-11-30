@@ -18,7 +18,7 @@ INGEST = "https://content.vernatunspeakclub.com/api/growth-workspace/analytics/e
 COOKIE = "vernatun_growth"
 MOSCOW = timezone(timedelta(hours=3))
 CARD = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,59}")
-DB = Path(os.environ.get("GROWTH_SITE_DB", "/var/lib/vernatun-web/growth-visits.sqlite3"))
+DB = Path(os.environ.get("GROWTH_SITE_DB", "/var/lib/vernatun-web/livekit/growth-visits.sqlite3"))
 
 
 def signature(secret, value):
