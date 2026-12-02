@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "article_id": "VA26-001",
-  "version": "v01",
+  "version": "v02",
   "status": "review",
-  "created_at": "2026-11-21",
+  "created_at": "2026-12-02",
   "research_status": "complete",
-  "checked_at": "2026-11-21",
+  "checked_at": "2026-12-01",
   "target_publication_date": "2026-11-21",
   "published_at": null,
   "title": "Как добавить армянскую клавиатуру на телефон и компьютер",
@@ -28,9 +28,10 @@
   },
   "design_reference": "editorial/articles/drafts/armyanskie-meropriyatiya-v-moskve/review-v01.html",
   "lineage": {
-    "research_commit": "5623547cbb8d5212197e9029445b7551faa5548f",
+    "research_commit": "c89d3d77cccb0b5a08c4eda1c3ae4afd183eaf23",
     "theme_changed": false,
-    "previous_article_version": null
+    "previous_article_version": "v01",
+    "previous_bundle_commit": "a09ee32f6c72ed722b6d51c8d0dd767d7d7ba95d"
   },
   "readiness": {
     "text": "complete",
@@ -38,12 +39,13 @@
     "device_tests": "not_performed",
     "internal_links": "repository_confirmed_live_check_pending",
     "publish": false,
-    "visual_review": "blocked_environment"
+    "visual_review": "not_performed_environment_blocked"
   },
   "blockers": [
     "owner_approval",
     "site_renderer_design_media_integration",
-    "live_internal_links_verification"
+    "live_internal_links_verification",
+    "visual_acceptance"
   ],
   "channels": {
     "site": {
@@ -74,54 +76,61 @@
   "files": [
     {
       "path": "article.md",
-      "size_bytes": 14685,
-      "sha256": "feb4518d00590b86ffb22a18ef6602c8714faa0c6ccc0f2c0fb37375e6b4f853"
+      "size_bytes": 14682,
+      "sha256": "f6fbc37d82220b10b8f5dcc57b5170f8db8bb3c838263ac4c603d01e39eb8054"
     },
     {
       "path": "research.md",
-      "size_bytes": 27440,
-      "sha256": "b23e331f65009b84b9aef55e8dd6fcf4b64802a48b9f152cea642a03739c5630"
+      "size_bytes": 39433,
+      "sha256": "73ee00d4b8c51493f76b97413814aa3131b8b9799076c19a6caca71936be33ca"
     },
     {
       "path": "media.json",
       "size_bytes": 5447,
-      "sha256": "915c78f2ce30f27ccbbb7045fc460e004ca07a301dee6a79a7569f901a465a1a"
+      "sha256": "cc09961f3e9053062f2506fd68f89f900ea295a29c357fe296a7d930406a8353"
     },
     {
       "path": "review.html",
-      "size_bytes": 66218,
-      "sha256": "f8e566518c7555aa2421811c9f587b38c9b53aaf8d5147ed6ec14a1d8b9b7a48"
+      "size_bytes": 67105,
+      "sha256": "0ed00466a305a36d9ba2c045cf275a33941626a5f31acbd1253fc42a9df27919"
     },
     {
       "path": "channels/site.md",
-      "size_bytes": 14685,
-      "sha256": "feb4518d00590b86ffb22a18ef6602c8714faa0c6ccc0f2c0fb37375e6b4f853"
+      "size_bytes": 14682,
+      "sha256": "f6fbc37d82220b10b8f5dcc57b5170f8db8bb3c838263ac4c603d01e39eb8054"
     },
     {
       "path": "channels/dzen.html",
-      "size_bytes": 16335,
-      "sha256": "d6987f2dbd6b87e773ad155e2e7f205ba7e6165388c3e271ae3c8411c72c0435"
+      "size_bytes": 16332,
+      "sha256": "6e8c37ff116d6576eb96d7212f0e483a3883550f2b5e12dfa13df0a0c25151fe"
     },
     {
       "path": "channels/vc.md",
-      "size_bytes": 14210,
-      "sha256": "43f5c526b43f129ac9a27d6faddb47f2aa08f0e58a3987a3254e1ee16b889e3d"
+      "size_bytes": 14207,
+      "sha256": "e5e7ca7b6a4ad366bfde4217d97fa8bd8196f6922089ee3ef59aa18c8408bb11"
     },
     {
       "path": "channels/bot.json",
       "size_bytes": 1154,
-      "sha256": "d1c5df36a4014e6e4787124127bdecf0c4eddfa29ee2effdd7efd959ca46fff5"
+      "sha256": "545c8c9f6d5a8705270147b5973027f195c9f08fe46ec1817ed0bbf818f316d2"
     },
     {
       "path": "bot-handoff.json",
       "size_bytes": 1154,
-      "sha256": "d1c5df36a4014e6e4787124127bdecf0c4eddfa29ee2effdd7efd959ca46fff5"
+      "sha256": "545c8c9f6d5a8705270147b5973027f195c9f08fe46ec1817ed0bbf818f316d2"
     },
     {
       "path": "qa.md",
-      "size_bytes": 3206,
-      "sha256": "3ebec46c51752ba48e158bdf002855ad4c7e8e5206afd8d13c09d19461541c58"
+      "size_bytes": 4329,
+      "sha256": "17b1f0567b9667b629daab400da360904505389e2911a7f58c630647e6283322"
+    },
+    {
+      "path": "revision.md",
+      "size_bytes": 816,
+      "sha256": "455625bce3633f70ae32b43ff9396c742a241ca64c0156c08225318519762330"
     }
   ],
-  "bundle_sha256": "c79d0ac3abbe7abfe239e31bbd88325eca741e224c65349c6e77d4212cdef08b"
+  "bundle_sha256": "282eaa3773807610d51f70816ebe25a7c0cf04084846908534cadff9f5b5fca2",
+  "schedule_status": "delayed_pending_approval",
+  "rescheduled_publication_date": null
 }
