@@ -1,0 +1,72 @@
+name: Receive approved Vernatun articles
+on:
+  schedule:
+    - cron: '27 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vernatun-article-import
+  cancel-in-progress: false
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      has_articles: ${{ steps.export.outputs.has_articles }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Nighttech1/Vernatun-Content-Factory
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            projects/vernatun/articles
+            scripts/articles
+      - id: export
+        run: |
+          python3 scripts/articles/publish.py --output approved.json
+          python3 -c 'import json; print("has_articles=" + str(bool(json.load(open("approved.json"))["articles"])).lower())' >> "$GITHUB_OUTPUT"
+      - if: steps.export.outputs.has_articles == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: approved
+          path: approved.json
+          retention-days: 1
+  receive:
+    needs: read
+    if: needs.read.outputs.has_articles == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: approved
+          path: incoming
+      - name: Check approvals, render and preserve assigned versions
+        run: |
+          node scripts/articles/import-approved.mjs incoming/approved.json
+          node --test test/article-distribution.test.mjs
+          npm run articles:build
+          git add -- content/factory
+          if ! git diff --cached --quiet; then
+            git -c user.name=vernatun-editorial -c user.email=actions@users.noreply.github.com commit -m "Import approved article revisions"
+            git push origin HEAD:main
+          fi
+      - name: Request website release if approved pages are not live
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          status=0
+          python3 scripts/articles/verify-release.py articles/releases.json || status=$?
+          case "$status" in
+            0) exit 0 ;;
+            3) gh workflow run deploy.yml --ref main ;;
+            *) exit "$status" ;;
+          esac

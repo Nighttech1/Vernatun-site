@@ -20,7 +20,10 @@ jobs:
           cache: npm
           cache-dependency-path: liverooms/web/package-lock.json
       - name: Validate articles
-        run: npm run articles:validate
+        run: |
+          npm run articles:validate
+          node --test test/article-distribution.test.mjs
+          npm run articles:build
       - name: Check public calendar contracts
         run: |
           python3 -m unittest discover -s test -p 'test_calendar_feed.py' -v
@@ -50,6 +53,7 @@ jobs:
             -o ConnectTimeout=20 "$SSH_USER@$SSH_HOST" deploy < release.tgz
       - name: Check public website and API
         run: |
+          python3 scripts/articles/verify-release.py articles/releases.json
           curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors https://vernatunspeakclub.com/ -o /dev/null
           curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors https://vernatunspeakclub.com/api/lounge/rooms -o /dev/null
           curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors https://vernatunspeakclub.com/api/lounge/calendar -o calendar-feed-check.json

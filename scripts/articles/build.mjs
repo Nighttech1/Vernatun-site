@@ -21,6 +21,9 @@ import {
   writeUtf8,
 } from './lib.mjs';
 
+import { factoryArticle } from './factory.mjs';
+import { distribution } from './distribution.mjs';
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SRC = process.env.ARTICLES_SRC
   ? path.resolve(process.env.ARTICLES_SRC)
@@ -44,7 +47,12 @@ function main() {
     if (errs.length) fail(`${a.file}:\n   - ${errs.join('\n   - ')}`);
   }
 
-  const live = all.filter((a) => PREVIEW || a.data.status === 'published');
+  const imported = path.join(ROOT, 'content', 'factory');
+  const stored = fs.existsSync(imported) ? fs.readdirSync(imported).filter(name => name.endsWith('.json')).map(name =>
+    factoryArticle(JSON.parse(fs.readFileSync(path.join(imported, name), 'utf8')).content)) : [];
+  const live = [...all.filter(a => PREVIEW || a.data.status === 'published'), ...stored]
+    .sort((a,b) => b.data.date.localeCompare(a.data.date));
+  if (new Set(live.map(a => a.data.slug)).size !== live.length) fail('Два материала претендуют на один адрес');
   if (!live.length) fail('нет статей со status: published (для preview добавьте --preview)');
 
   // 1) article pages (+ prune orphans: html with no live source anymore)
@@ -102,6 +110,12 @@ function main() {
       'public/sitemap.xml',
     ),
   );
+
+  if (!PREVIEW) {
+    const feeds = distribution(live);
+    writeUtf8(path.join(outDir, 'rss.xml'), feeds.rss);
+    writeUtf8(path.join(outDir, 'releases.json'), JSON.stringify(feeds.releases) + '\n');
+  }
 
   const skipped = all.length - live.length;
   console.log(

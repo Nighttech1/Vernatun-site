@@ -133,7 +133,7 @@ export function validateArticle(data, body, knownSlugs = []) {
 
 // --- templates --------------------------------------------------------------
 
-export function renderArticlePage({ data, body }) {
+export function renderArticlePage({ data, body, bodyHtml }) {
   const url = `${SITE_ORIGIN}/articles/${data.slug}`;
   const title = escapeHtml(data.title);
   const desc = escapeHtml(data.description);
@@ -179,7 +179,7 @@ export function renderArticlePage({ data, body }) {
       <h1 class="mt-3 font-display text-3xl font-bold text-azure sm:text-4xl">${title}</h1>
       <p class="mt-6 text-lg leading-relaxed text-ink/80">${renderInline(data.lead)}</p>
       <div class="mt-8 space-y-4 text-base leading-relaxed text-ink/75">
-        ${renderBody(body)}
+        ${bodyHtml ?? renderBody(body)}
       </div>
       <p class="mt-10"><a href="/articles" class="text-sm font-semibold text-azure underline decoration-sungold/70 underline-offset-4">Все статьи</a></p>
     </article>
