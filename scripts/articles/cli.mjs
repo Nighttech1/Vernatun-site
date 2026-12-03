@@ -46,6 +46,7 @@ description: Короткое описание до 160 символов для 
 lead: Первый крупный абзац — вводит в тему тёплым разговорным тоном клуба.
 date: ${today()}
 status: draft
+distribution: site-dzen-telegram
 author: claude-agent
 ---
 

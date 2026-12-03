@@ -4,9 +4,10 @@ cd "$(dirname "$0")/.."
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/web" "$stage/admin" "$stage/api"
-for item in index.html schedule.html about.html articles.html materials.html contacts.html test-room.html lounge.html room.html favicon.ico robots.txt sitemap.xml images gallery css js fonts articles materials videos; do
+for item in index.html schedule.html about.html articles.html materials.html contacts.html test-room.html lounge.html room.html favicon.ico robots.txt images gallery css js fonts articles materials videos; do
   if [ -e "$item" ]; then cp -a "$item" "$stage/web/"; fi
 done
+cp public/sitemap.xml "$stage/web/sitemap.xml"
 cp liverooms/web/dist/index.html "$stage/web/campus-app.html"
 cp -a liverooms/web/dist/assets "$stage/web/"
 for item in index.html app.js styles.css; do cp "liverooms/admin/$item" "$stage/admin/"; done
