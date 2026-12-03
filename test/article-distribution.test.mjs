@@ -13,6 +13,7 @@ test('only approved, due, opted-in releases are syndicated as full text', () => 
   assert.match(rss, /<content:encoded>.*Полное тело статьи/);
   assert.match(rss, /Заголовок &amp; &lt;/);
   assert.equal(rss.match(/<item>/g).length, 1);
+  assert.match(rss, /<contentType>blogs_only<\/contentType>/);
 });
 
 import fs from 'node:fs';

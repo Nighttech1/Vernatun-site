@@ -14,7 +14,7 @@ export function distribution(articles, at = new Date()) {
       slug: data.slug, url, title: data.title, teaser: article.teaser ?? data.description, telegram: article.telegram !== false, dzen: article.dzen !== false,
       pageSha256: createHash('sha256').update(renderArticlePage(article)).digest('hex'),
       rss: '<item><guid isPermaLink="true">' + escapeHtml(url) + '</guid><link>' + escapeHtml(url) +
-        '</link><title>' + escapeHtml(data.title) + '</title><pubDate>' +
+        '</link><contentType>blogs_only</contentType><title>' + escapeHtml(data.title) + '</title><pubDate>' +
         new Date(data.date + 'T00:00:00+03:00').toUTCString() + '</pubDate><category>' +
         escapeHtml(data.category) + '</category><description>' + escapeHtml(data.description) +
         '</description><content:encoded>' + escapeHtml(text) + '</content:encoded></item>'
