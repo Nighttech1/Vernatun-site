@@ -929,3 +929,31 @@
   }
 })();
 
+
+// Anonymous visit and optional campaign carried into a bot registration.
+(function () {
+  if (location.origin !== 'https://vernatunspeakclub.com' || navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+  var params = new URLSearchParams(location.search);
+  var content = params.get('utm_content') || '';
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,59}$/.test(content)) content = '';
+  try {
+    if (content) sessionStorage.setItem('vernatun-growth-ref', content);
+    else content = sessionStorage.getItem('vernatun-growth-ref') || '';
+  } catch (_) { /* Storage is optional. */ }
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,59}$/.test(content)) content = '';
+  function ready() {
+    if (content) document.querySelectorAll('a[href]').forEach(function (link) {
+      var url = new URL(link.href, location.href);
+      if (url.protocol === 'https:' && url.hostname === 't.me' && /^\/vernatunbot\/?$/i.test(url.pathname) && !url.search) {
+        url.searchParams.set('start', 'gc_' + content);
+        link.href = url.href;
+      }
+    });
+    fetch('/api/lounge/growth-visit', {
+      method: 'POST', credentials: 'same-origin', keepalive: true,
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contentId: content })
+    }).catch(function () {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready, { once: true });
+  else ready();
+})();
