@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "article_id": "VA26-001",
-  "version": "v02",
+  "version": "v03",
   "status": "review",
-  "created_at": "2026-12-02",
+  "created_at": "2026-12-09",
   "research_status": "complete",
-  "checked_at": "2026-12-01",
+  "checked_at": "2026-12-08",
   "target_publication_date": "2026-11-21",
   "published_at": null,
   "title": "Как добавить армянскую клавиатуру на телефон и компьютер",
@@ -28,10 +28,10 @@
   },
   "design_reference": "editorial/articles/drafts/armyanskie-meropriyatiya-v-moskve/review-v01.html",
   "lineage": {
-    "research_commit": "c89d3d77cccb0b5a08c4eda1c3ae4afd183eaf23",
+    "research_commit": "b7379c893e87ffc37f5730acd9d1b4c82d8dfa27",
     "theme_changed": false,
-    "previous_article_version": "v01",
-    "previous_bundle_commit": "a09ee32f6c72ed722b6d51c8d0dd767d7d7ba95d"
+    "previous_article_version": "v02",
+    "previous_bundle_commit": "50ad0f7fc1a619bdb6f21db784459bff3bc159d8"
   },
   "readiness": {
     "text": "complete",
@@ -77,60 +77,61 @@
     {
       "path": "article.md",
       "size_bytes": 14682,
-      "sha256": "f6fbc37d82220b10b8f5dcc57b5170f8db8bb3c838263ac4c603d01e39eb8054"
+      "sha256": "f8dee45ec10860ee3a26f81a71447dd622f3f024485768711ee11b83971afd80"
     },
     {
       "path": "research.md",
-      "size_bytes": 39433,
-      "sha256": "73ee00d4b8c51493f76b97413814aa3131b8b9799076c19a6caca71936be33ca"
+      "size_bytes": 64472,
+      "sha256": "e78273e2dd973878a9760c14ab1c27a139f5a21d98f55066ee40f8aa3a7818f1"
     },
     {
       "path": "media.json",
       "size_bytes": 5447,
-      "sha256": "cc09961f3e9053062f2506fd68f89f900ea295a29c357fe296a7d930406a8353"
+      "sha256": "8e59d3419a2c8d94ffce29a1038c5efa6ba55b33c17ae007884de9991cf92283"
     },
     {
       "path": "review.html",
-      "size_bytes": 67105,
-      "sha256": "0ed00466a305a36d9ba2c045cf275a33941626a5f31acbd1253fc42a9df27919"
+      "size_bytes": 67350,
+      "sha256": "664283ba24d61346ce1b7dc85364fa17739e8e15bbb4dfc6db80797b5f832cec"
     },
     {
       "path": "channels/site.md",
       "size_bytes": 14682,
-      "sha256": "f6fbc37d82220b10b8f5dcc57b5170f8db8bb3c838263ac4c603d01e39eb8054"
+      "sha256": "f8dee45ec10860ee3a26f81a71447dd622f3f024485768711ee11b83971afd80"
     },
     {
       "path": "channels/dzen.html",
       "size_bytes": 16332,
-      "sha256": "6e8c37ff116d6576eb96d7212f0e483a3883550f2b5e12dfa13df0a0c25151fe"
+      "sha256": "362a0f8b0317af7a6e0323471806e0ddae7ab9c67726cc1820e9d02db93f58ac"
     },
     {
       "path": "channels/vc.md",
       "size_bytes": 14207,
-      "sha256": "e5e7ca7b6a4ad366bfde4217d97fa8bd8196f6922089ee3ef59aa18c8408bb11"
+      "sha256": "9b2c68f23adbc00500a3da8a833eee512d4a0c0b7c31ef905151ae2772cae324"
     },
     {
       "path": "channels/bot.json",
       "size_bytes": 1154,
-      "sha256": "545c8c9f6d5a8705270147b5973027f195c9f08fe46ec1817ed0bbf818f316d2"
+      "sha256": "a1b15e6e14533d1d543bf51ee285ed6d84a3f5e3759ed924cf90ebeedc3b40ec"
     },
     {
       "path": "bot-handoff.json",
       "size_bytes": 1154,
-      "sha256": "545c8c9f6d5a8705270147b5973027f195c9f08fe46ec1817ed0bbf818f316d2"
+      "sha256": "a1b15e6e14533d1d543bf51ee285ed6d84a3f5e3759ed924cf90ebeedc3b40ec"
     },
     {
       "path": "qa.md",
-      "size_bytes": 4329,
-      "sha256": "17b1f0567b9667b629daab400da360904505389e2911a7f58c630647e6283322"
+      "size_bytes": 2562,
+      "sha256": "aa58ad19703518ab8c83ef037dce1d04f1c829e7004f13b03d0913ec2c9a312a"
     },
     {
       "path": "revision.md",
-      "size_bytes": 816,
-      "sha256": "455625bce3633f70ae32b43ff9396c742a241ca64c0156c08225318519762330"
+      "size_bytes": 1009,
+      "sha256": "6b6a0dddb2aae38b364684e69eb62d4d1ee9e0e2c74d2fa0f7347ac0e4aa5f3c"
     }
   ],
-  "bundle_sha256": "282eaa3773807610d51f70816ebe25a7c0cf04084846908534cadff9f5b5fca2",
+  "bundle_sha256": "89fd4cf3b4d337e3eeb6c4144ef34bc2cd8804564122bc8a6f958dfdc741a285",
   "schedule_status": "delayed_pending_approval",
-  "rescheduled_publication_date": null
+  "rescheduled_publication_date": null,
+  "bundle_sha256_scheme": "sha256 of UTF-8 concatenation in files order: path + colon + sha256 + LF"
 }
