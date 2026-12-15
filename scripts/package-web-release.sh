@@ -7,6 +7,9 @@ mkdir -p "$stage/web" "$stage/admin" "$stage/api"
 for item in index.html schedule.html about.html articles.html materials.html contacts.html test-room.html lounge.html room.html favicon.ico robots.txt images gallery css js fonts articles materials videos; do
   if [ -e "$item" ]; then cp -a "$item" "$stage/web/"; fi
 done
+# Dzen checks this public file at the domain root on every release.
+dzen_id='owpIYmVNpwQUoAqdyQiAsVRFzf5HLmpeDMtKLpY2lV1Qiy8i448TDHUTXMMiM81M'
+printf '<meta name="zen-verification" content="%s" />' "$dzen_id" > "$stage/web/zen_${dzen_id}.html"
 cp public/sitemap.xml "$stage/web/sitemap.xml"
 cp liverooms/web/dist/index.html "$stage/web/campus-app.html"
 cp -a liverooms/web/dist/assets "$stage/web/"
