@@ -27,6 +27,28 @@ def event(**changes):
 
 
 class CalendarTests(unittest.TestCase):
+    def test_public_schedule_without_editorial_status(self):
+        rows = [
+            ["22.12.26", "20-00", "Разговорный клуб", "Встреча", "Москва", "https://t.me/example", "4,5 ₽/мин", "id1"],
+            ["19.12.2026", "18-00 – 20-00", "Воллейбол", "", "", "", "", "id2"],
+            ["20.12.26", "15:00-16:00", "Падел", "", "", "", "", "id3"],
+            ["21.12.26", "", "Падел", "", "", "", "", "id4"],
+            ["22.12.26", "20-00", "Падел", "", "", "", "", ""],
+            ["30.02.26", "20-00", "Падел", "", "", "", "", "bad"],
+        ]
+        output = io.StringIO()
+        csv.writer(output).writerows([[], feed_module.SCHEDULE_HEADERS + ["", ""], *rows])
+        feed = feed_module.CalendarFeed({}, lambda _: output.getvalue().encode())
+        events = feed.get("2026-12")["events"]
+        self.assertEqual([e["id"] for e in events], ["id2", "id3", "id1"])
+        self.assertEqual(events[0]["kind"], "volleyball")
+        self.assertEqual(events[0]["endTime"], "20:00")
+        self.assertEqual(events[1]["endTime"], "16:00")
+        self.assertEqual(events[2]["startTime"], "20:00")
+        self.assertEqual(events[2]["title"], "Разговорный клуб")
+        self.assertIn("4,5 ₽/мин", events[2]["description"])
+        self.assertEqual(events[2]["url"], "https://t.me/example")
+
     def test_csv_second_tab_headers_and_quoted_values(self):
         raw = fixture([["21.11.26", "15:00–18:00", "Разговорный клуб", "Текст, с запятой\nи новой строкой", "Точная тема", "Москва", "https://t.me/mosarmclub", "Опубликовано", "", "event_1"]])
         rows = feed_module.public_events(feed_module.events_from_csv(raw))

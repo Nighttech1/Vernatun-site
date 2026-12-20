@@ -2,14 +2,19 @@ name: Build and deploy to VPS
 on:
   push:
     branches: [main]
+    paths-ignore: ['.github/workflows/**', 'docs/**', 'AGENTS.md']
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/deploy.yml', 'liverooms/**', 'scripts/package-web-release.sh', 'test/**', 'js/**', 'articles/**']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: vernatun-production
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('vernatun-pr-{0}', github.event.pull_request.number) || 'vernatun-production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   deploy:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -38,6 +43,7 @@ jobs:
       - name: Package website, campus, admin and API
         run: bash scripts/package-web-release.sh
       - name: Deploy release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           SSH_HOST: ${{ secrets.VPS_HOST }}
           SSH_USER: ${{ secrets.VPS_USER }}
@@ -51,11 +57,38 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           ssh -i ~/.ssh/vernatun_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes \
             -o ConnectTimeout=20 "$SSH_USER@$SSH_HOST" deploy < release.tgz
-      - name: Check public website and API
+  health:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify published articles
+        if: github.event_name != 'pull_request'
         run: |
           python3 scripts/articles/verify-release.py articles/releases.json
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors https://vernatunspeakclub.com/ -o /dev/null
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors https://vernatunspeakclub.com/api/lounge/rooms -o /dev/null
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors https://vernatunspeakclub.com/api/lounge/calendar -o calendar-feed-check.json
+      - name: Check homepage
+        run: |
+          curl -fsS --connect-timeout 6 --max-time 15 --retry 3 --retry-delay 3 --retry-all-errors https://vernatunspeakclub.com/ -o /dev/null
+      - name: Check rooms API
+        run: |
+          curl -fsS --connect-timeout 6 --max-time 15 --retry 3 --retry-delay 3 --retry-all-errors https://vernatunspeakclub.com/api/lounge/rooms -o /dev/null
+      - name: Verify candidate calendar against the current schedule before shipping
+        if: github.event_name == 'pull_request'
+        working-directory: liverooms/infra/vps
+        run: |
+          python3 - <<'PYTHON'
+          from calendar_feed import calendar_feed
+          data = calendar_feed.get()
+          assert data["ok"] and data["source"] == "google_sheets"
+          assert data["timezone"] == "Europe/Moscow" and isinstance(data["events"], list)
+          print("Candidate event count", len(data["events"]))
+          PYTHON
+      - name: Check deployed Google Sheets calendar
+        if: github.event_name != 'pull_request'
+        run: |
+          curl -fsS --connect-timeout 6 --max-time 15 --retry 3 --retry-delay 12 --retry-all-errors https://vernatunspeakclub.com/api/lounge/calendar -o calendar-feed-check.json
           python3 -c 'import json; p=json.load(open("calendar-feed-check.json")); assert p.get("ok") is True and p.get("source")=="google_sheets" and p.get("timezone")=="Europe/Moscow" and isinstance(p.get("events"),list); print("LIVE_SECOND_TAB_CALENDAR_READ_OK events="+str(len(p["events"])))'
 
