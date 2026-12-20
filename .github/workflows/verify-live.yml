@@ -1,0 +1,42 @@
+name: Verify public Vernatun website
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-live.yml']
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/verify-live.yml']
+permissions:
+  contents: read
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuild the expected article manifest from this exact checkout
+        run: npm run articles:build
+      - name: Verify published articles
+        run: |
+          python3 scripts/articles/verify-release.py articles/releases.json
+      - name: Check homepage
+        if: ${{ !cancelled() }}
+        run: |
+          curl -fsS --connect-timeout 6 --max-time 15 --retry 3 --retry-delay 3 --retry-all-errors https://vernatunspeakclub.com/ -o /dev/null
+      - name: Check rooms API
+        if: ${{ !cancelled() }}
+        run: |
+          curl -fsS --connect-timeout 6 --max-time 15 --retry 3 --retry-delay 3 --retry-all-errors https://vernatunspeakclub.com/api/lounge/rooms -o /dev/null
+      - name: Check deployed Google Sheets calendar
+        if: ${{ !cancelled() }}
+        run: |
+          curl -fsS --connect-timeout 6 --max-time 15 --retry 3 --retry-delay 12 --retry-all-errors https://vernatunspeakclub.com/api/lounge/calendar -o calendar-feed-check.json
+          python3 -c 'import json; p=json.load(open("calendar-feed-check.json")); assert p.get("ok") is True and p.get("source")=="google_sheets" and p.get("timezone")=="Europe/Moscow" and isinstance(p.get("events"),list); print("LIVE_SECOND_TAB_CALENDAR_READ_OK events="+str(len(p["events"])))'
+

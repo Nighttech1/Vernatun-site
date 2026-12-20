@@ -34,6 +34,17 @@ jobs:
           python3 -m unittest discover -s test -p 'test_calendar_feed.py' -v
           node --test test/calendar-feed.test.cjs
           node --check js/site.js
+      - name: Verify candidate calendar against the current schedule before shipping
+        if: github.event_name == 'pull_request'
+        working-directory: liverooms/infra/vps
+        run: |
+          python3 - <<'PYTHON'
+          from calendar_feed import calendar_feed
+          data = calendar_feed.get()
+          assert data["ok"] and data["source"] == "google_sheets"
+          assert data["timezone"] == "Europe/Moscow" and isinstance(data["events"], list)
+          print("Candidate event count", len(data["events"]))
+          PYTHON
       - name: Install campus dependencies
         working-directory: liverooms/web
         run: npm ci
@@ -59,36 +70,5 @@ jobs:
             -o ConnectTimeout=20 "$SSH_USER@$SSH_HOST" deploy < release.tgz
   health:
     needs: deploy
-    runs-on: ubuntu-latest
-    timeout-minutes: 6
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Verify published articles
-        if: github.event_name != 'pull_request'
-        run: |
-          python3 scripts/articles/verify-release.py articles/releases.json
-      - name: Check homepage
-        run: |
-          curl -fsS --connect-timeout 6 --max-time 15 --retry 3 --retry-delay 3 --retry-all-errors https://vernatunspeakclub.com/ -o /dev/null
-      - name: Check rooms API
-        run: |
-          curl -fsS --connect-timeout 6 --max-time 15 --retry 3 --retry-delay 3 --retry-all-errors https://vernatunspeakclub.com/api/lounge/rooms -o /dev/null
-      - name: Verify candidate calendar against the current schedule before shipping
-        if: github.event_name == 'pull_request'
-        working-directory: liverooms/infra/vps
-        run: |
-          python3 - <<'PYTHON'
-          from calendar_feed import calendar_feed
-          data = calendar_feed.get()
-          assert data["ok"] and data["source"] == "google_sheets"
-          assert data["timezone"] == "Europe/Moscow" and isinstance(data["events"], list)
-          print("Candidate event count", len(data["events"]))
-          PYTHON
-      - name: Check deployed Google Sheets calendar
-        if: github.event_name != 'pull_request'
-        run: |
-          curl -fsS --connect-timeout 6 --max-time 15 --retry 3 --retry-delay 12 --retry-all-errors https://vernatunspeakclub.com/api/lounge/calendar -o calendar-feed-check.json
-          python3 -c 'import json; p=json.load(open("calendar-feed-check.json")); assert p.get("ok") is True and p.get("source")=="google_sheets" and p.get("timezone")=="Europe/Moscow" and isinstance(p.get("events"),list); print("LIVE_SECOND_TAB_CALENDAR_READ_OK events="+str(len(p["events"])))'
-
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/verify-live.yml
