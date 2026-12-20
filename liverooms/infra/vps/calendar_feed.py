@@ -1,4 +1,4 @@
-"""Read-only public calendar projection of the authenticated EVENTS sheet.
+"""Read-only projection of the schedule and legacy EVENTS sheets.
 
 No browser credential and no public mutation route. Source writes stay in the
 private bot / Apps Script approval flow.
@@ -19,6 +19,7 @@ from urllib.request import Request, urlopen
 
 EVENTS_CSV_URL = "https://docs.google.com/spreadsheets/d/1kOJ1CjMK5rNldM1IGNLdiVXqHTMeCuG35yP6_w6Y5Ls/export?format=csv&gid=711315998"
 EVENT_HEADERS = ["Дата", "Время", "Тип мероприятия", "Описание", "Название", "Место", "Ссылка", "Статус", "Изображение", "_ID"]
+SCHEDULE_HEADERS = ["Дата", "Время", "Тип мероприятия", "Описание", "Место", "Ссылка на чат", "Стоимость", "_ID"]
 
 
 class CalendarFeedError(Exception):
@@ -98,19 +99,33 @@ def events_from_csv(raw: bytes) -> list[dict]:
     # The real sheet has a deliberately blank row1 and its established header row2.
     if rows and not any(cell.strip() for cell in rows[0]):
         rows = rows[1:]
-    if not rows or len(rows) > 1000 or [cell.strip() for cell in rows[0][:10]] != EVENT_HEADERS or any(cell.strip() for cell in rows[0][10:]):
+    header = [c.strip() for c in rows[0]] if rows else []
+    while header and not header[-1]:
+        header.pop()
+    if len(rows) > 1000 or header not in (SCHEDULE_HEADERS, EVENT_HEADERS):
         raise CalendarFeedError("calendar_unavailable")
     result = []
     kinds = {"разговорный клуб": "talk", "разговорный": "talk", "танцы": "dance", "волейбол": "volleyball", "настольные игры": "tablegames", "другое": "other"}
     for values in rows[1:]:
         if not any(cell.strip() for cell in values):
             continue
-        values = (values + [""] * 10)[:10]
-        day, clock, kind, description, title, place, url, status, image, event_id = (cell.strip() for cell in values)
-        match = re.fullmatch(r"(\d{2})\.(\d{2})\.(\d{2}|\d{4})", day)
+        fields = [c.strip() for c in (values + [""] * len(header))[:len(header)]]
+        if header == SCHEDULE_HEADERS:
+            day, clock, kind, description, place, url, price, event_id = fields
+            if not (day and clock and kind and event_id):
+                continue
+            kind = "Волейбол" if kind.lower() == "воллейбол" else kind
+            title, status, image = kind, "Опубликовано", ""
+            if price and price not in description:
+                description = (description + "\nСтоимость " + price).strip()
+            clock = re.sub(r"^(\d{1,2})-(\d{2})(?=$|\s|[–—])", r"\1:\2", clock)
+            clock = re.sub(r"([–—]\s*)(\d{1,2})-(\d{2})$", r"\1\2:\3", clock)
+        else:
+            day, clock, kind, description, title, place, url, status, image, event_id = fields
+        match = re.fullmatch(r"(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})", day)
         if match:
             d, m, y = match.groups()
-            day = ("20" + y if len(y) == 2 else y) + "-" + m + "-" + d
+            day = ("20" + y if len(y) == 2 else y) + "-" + m.zfill(2) + "-" + d.zfill(2)
         times = re.fullmatch(r"((?:[01]?\d|2[0-3]):[0-5]\d)(?:\s*[–—-]\s*((?:[01]?\d|2[0-3]):[0-5]\d))?", clock)
         start, end = ("", "") if not times else (times[1].zfill(5), (times[2] or "").zfill(5) if times[2] else "")
         result.append({"id": event_id, "date": day, "startTime": start, "endTime": end, "kind": kinds.get(kind.lower(), kind), "title": title, "description": description, "location": place, "url": url, "status": status, "image": image, "timezone": "Europe/Moscow"})
